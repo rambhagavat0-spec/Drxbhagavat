@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bhagavat — Clinical Workstation (Beta)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://js.puter.com/v2/"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-accent: #dc2626;
+      --danger-text: #991b1b;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --ok-text: #166534;
+      --radius: 6px;
+      --radius-sm: 4px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #0f172a;
+      --border: #334155;
+      --border-soft: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-subtle: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --primary-soft: #042f2e;
+      --primary-border: #115e59;
+      --warn-bg: #422006;
+      --warn-border: #854d0e;
+      --warn-text: #fde68a;
+      --danger-bg: #450a0a;
+      --danger-border: #991b1b;
+      --danger-accent: #f87171;
+      --danger-text: #fecaca;
+      --ok-bg: #052e16;
+      --ok-border: #166534;
+      --ok-text: #86efac;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: #0f172a;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid #1e293b;
+    }
+
+    [data-theme="dark"] .brand-mark {
+      background: var(--primary);
+      color: #042f2e;
+      border-color: var(--primary);
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .beta-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--text-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #042f2e;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-danger-outline {
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+    }
+
+    .btn-block {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    /* Beta Notice Strip */
+    .notice-bar {
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 8px 16px;
+      font-size: 12.5px;
+    }
+
+    .notice-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Diagnostic Mode Tabs */
+    .tabs-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: minmax(340px, 43%) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 3px 8px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+
+    .model-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .model-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      flex-shrink: 0;
+    }
+
+    .panel-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Form Controls */
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-subtle);
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 13.5px;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Dropzone & Image Viewer */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .viewer-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .viewer-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .viewer-meta {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .viewer-stage {
+      width: 100%;
+      max-height: 440px;
+      min-height: 200px;
+      overflow: auto;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+    }
+
+    [data-theme="dark"] .viewer-stage {
+      background: #020617;
+    }
+
+    .viewer-stage img {
+      display: block;
+      max-width: none;
+      border-radius: 2px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      transform-origin: center center;
+      transition: transform 0.15s ease;
+    }
+
+    .privacy-cue {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-msg {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .inline-msg.ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    /* Right Report Sheet */
+    .report-sheet {
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .report-meta {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-meta strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .report-body {
+      padding: 18px 20px;
+      flex: 1;
+      overflow-x: auto;
+    }
+
+    .report-empty {
+      padding: 48px 24px;
+      text-align: center;
+      color: var(--text-subtle);
+    }
+
+    .report-empty h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .report-empty p {
+      margin: 0 auto;
+      max-width: 460px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    /* Progress State */
+    .progress-box {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+    }
+
+    .progress-track {
+      height: 4px;
+      background: var(--border-soft);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 12px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 40%;
+      background: var(--primary);
+      animation: slideProgress 1.3s infinite ease-in-out;
+    }
+
+    @keyframes slideProgress {
+      0% { transform: translateX(-100%); width: 35%; }
+      50% { transform: translateX(90%); width: 45%; }
+      100% { transform: translateX(260%); width: 35%; }
+    }
+
+    .progress-steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-subtle);
+    }
+
+    .progress-steps li.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-steps li.done {
+      color: var(--ok-text);
+    }
+
+    /* Error Box */
+    .error-card {
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger-accent);
+      background: var(--danger-bg);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      color: var(--danger-text);
+    }
+
+    .error-card h3 {
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+
+    .error-card p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .error-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .error-details {
+      margin-top: 12px;
+      border-top: 1px solid var(--danger-border);
+      padding-top: 8px;
+      font-size: 12px;
+    }
+
+    .error-details pre {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 0;
+      font-size: 11.5px;
+    }
+
+    /* Formatted Markdown Report */
+    .md-content {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+    }
+
+    .md-content h1, .md-content h2, .md-content h3 {
+      color: var(--text);
+      margin: 18px 0 8px;
+      line-height: 1.3;
+    }
+
+    .md-content h1:first-child,
+    .md-content h2:first-child,
+    .md-content h3:first-child {
+      margin-top: 0;
+    }
+
+    .md-content h1 {
+      font-size: 17px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .md-content h2 {
+      font-size: 14.5px;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .md-content h3 {
+      font-size: 13.5px;
+    }
+
+    .md-content p {
+      margin: 0 0 10px;
+    }
+
+    .md-content ul, .md-content ol {
+      margin: 0 0 12px;
+      padding-left: 20px;
+    }
+
+    .md-content li {
+      margin-bottom: 4px;
+    }
+
+    .md-content code {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 12.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md-content th, .md-content td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .md-content th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .md-content tr:last-child td {
+      border-bottom: none;
+    }
+
+    .callout-danger {
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger-accent);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin: 14px 0;
+    }
+
+    .callout-danger h2, .callout-danger h3 {
+      color: var(--danger-text);
+      border-bottom-color: var(--danger-border);
+      margin-top: 0;
+    }
+
+    .fallback-note {
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 12.5px;
+    }
+
+    /* Report Footer */
+    .report-footer {
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .disclaimer-line {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-alt);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      margin-top: 2px;
+      accent-color: var(--primary);
+    }
+
+    .catalog-status {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Mobile */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .report-sheet { min-height: 320px; }
+      .viewer-stage { max-height: 360px; }
+      .form-grid-2 { grid-template-columns: 96px 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .topbar { padding: 10px 12px; }
+      .brand-sub { display: none; }
+      .panel-body { padding: 14px; }
+      .report-body { padding: 14px; }
+      .report-actions .btn { flex: 1 1 auto; }
+    }
+
+    /* Print / Save PDF Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 12pt;
+      }
+      .topbar, .notice-bar, .tabs-bar, #intakePanel, .report-footer, .modal-backdrop, .no-print {
+        display: none !important;
+      }
+      .workspace {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .panel {
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .panel-header {
+        background: #ffffff !important;
+        border-bottom: 2px solid #0f172a !important;
+        padding: 0 0 8px 0;
+      }
+      .report-meta {
+        padding: 8px 0;
+        border-bottom: 1px solid #cbd5e1 !important;
+      }
+      .report-body { padding: 12px 0; }
+      .callout-danger {
+        background: #fef2f2 !important;
+        color: #7f1d1d !important;
+        border-color: #991b1b !important;
+        break-inside: avoid;
+      }
+      .table-wrap { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand-name">Bhagavat</span>
+            <span class="beta-tag">Beta</span>
+          </div>
+          <div class="brand-sub">Clinical Decision Support Workstation for Physicians</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="openModelBtn">Clinical Models</button>
+        <button type="button" class="btn btn-sm" id="themeBtn" aria-label="Toggle theme">Dark</button>
+        <button type="button" class="btn btn-sm" id="newCaseBtn">New Case</button>
+        <button type="button" class="btn btn-sm" id="printHeaderBtn">Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Slim Clinical Disclaimer Banner -->
+  <div class="notice-bar" role="note">
+    <div class="notice-inner">
+      <strong>Testing Build:</strong>
+      <span>For clinical assistance only. Final diagnosis and treatment decisions remain the responsibility of the treating physician. Remove or crop patient name, ID, and phone number before uploading.</span>
+    </div>
+  </div>
+
+  <!-- Diagnostic Mode Tabs -->
+  <nav class="tabs-bar" aria-label="Analysis modes">
+    <div class="tabs-inner">
+      <button type="button" class="tab-btn active" data-mode="lab">Lab / Report Review</button>
+      <button type="button" class="tab-btn" data-mode="imaging">Imaging / Scan</button>
+      <button type="button" class="tab-btn" data-mode="rx">Prescription Check</button>
+      <button type="button" class="tab-btn" data-mode="clinical">Clinical Notes</button>
+    </div>
+  </nav>
+
+  <!-- Main Two-Column Workstation -->
+  <main class="workspace">
+
+    <!-- Left Column: Case Intake -->
+    <section class="panel" id="intakePanel" aria-label="Case intake form">
+      <div class="panel-header">
+        <h2 class="panel-title">Case Intake</h2>
+        <button type="button" class="model-pill" id="modelPillBtn" title="Configure clinical AI model">
+          <span class="model-dot"></span>
+          <span id="modelPillText">Smart Clinical Vision (Auto-Chain)</span>
+        </button>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- 1. Patient Context -->
+        <div class="section-block">
+          <div class="section-label">
+            <span>1. Patient Context</span>
+            <span class="section-hint">Optional, de-identified</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ageInput">Age</label>
+              <input class="input" id="ageInput" type="number" min="0" max="125" placeholder="e.g. 7" />
+            </div>
+            <div class="field">
+              <label for="sexSelect">Sex</label>
+              <select class="select" id="sexSelect">
+                <option value="">Not specified</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="complaintInput">Presenting Complaint / Brief History</label>
+            <input class="input" id="complaintInput" type="text" placeholder="e.g. Heel pain x 3 months, no fever or trauma" />
+          </div>
+        </div>
+
+        <!-- 2. Report / Image Upload -->
+        <div class="section-block">
+          <div class="section-label">
+            <span>2. Report or Scan Image</span>
+            <span class="section-hint">JPG, PNG, WEBP</span>
+          </div>
+
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+
+          <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload report or scan image">
+            <div class="dropzone-title">Click to upload or drag &amp; drop an image</div>
+            <div class="dropzone-sub">On mobile, you can take a photo directly. PDF? Upload a clear screenshot of the page.</div>
+          </div>
+
+          <div class="viewer-card hidden" id="viewerCard">
+            <div class="viewer-toolbar">
+              <div class="viewer-tools">
+                <button type="button" class="btn btn-sm" id="zoomInBtn">Zoom +</button>
+                <button type="button" class="btn btn-sm" id="zoomOutBtn">Zoom −</button>
+                <button type="button" class="btn btn-sm" id="rotateBtn">Rotate 90°</button>
+                <button type="button" class="btn btn-sm" id="resetViewBtn">Fit</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger-outline" id="removeImgBtn">Remove</button>
+            </div>
+            <div class="viewer-stage" id="viewerStage">
+              <img id="previewImg" alt="Uploaded clinical report preview" />
+            </div>
+            <div class="viewer-toolbar" style="border-top: 1px solid var(--border-soft); border-bottom: none;">
+              <span class="viewer-meta" id="fileMetaText">No file loaded</span>
+              <span class="viewer-meta" id="zoomMetaText">100% · 0°</span>
+            </div>
+          </div>
+
+          <div class="privacy-cue">
+            <span>Tip: Crop out patient name, phone number, and hospital ID before sending.</span>
+          </div>
+        </div>
+
+        <!-- 3. Clinical Question / Notes -->
+        <div class="section-block">
+          <div class="section-label">
+            <span>3. Clinical Question / Notes</span>
+            <span class="section-hint">Ctrl + Enter to run</span>
+          </div>
+          <textarea class="textarea" id="questionInput" placeholder="Enter specific symptoms, differential questions, or what you want checked (optional if an image is attached)..."></textarea>
+        </div>
+
+        <div id="validationBox" class="inline-msg hidden" role="alert"></div>
+
+        <button type="button" class="btn btn-primary btn-block" id="analyzeBtn">
+          Run Clinical Analysis
+        </button>
+
+      </div>
+    </section>
+
+    <!-- Right Column: Formal Clinical Report Sheet -->
+    <section class="panel report-sheet" id="reportPanel" aria-label="Clinical analysis report">
+      <div class="panel-header">
+        <h2 class="panel-title">Bhagavat — Analysis Report (Draft)</h2>
+        <span class="section-hint no-print" id="reportStatusLabel">Ready</span>
+      </div>
+
+      <div class="report-meta" id="reportMeta">
+        <span><strong>Date:</strong> <span id="metaDate">—</span></span>
+        <span><strong>Mode:</strong> <span id="metaMode">Lab / Report Review</span></span>
+        <span><strong>Patient:</strong> <span id="metaPatient">Not specified</span></span>
+        <span><strong>Model:</strong> <span id="metaModel">—</span></span>
+      </div>
+
+      <div class="report-body" id="reportBody">
+        <div class="report-empty" id="emptyState">
+          <h3>No analysis generated yet</h3>
+          <p>Select a diagnostic tab above, upload a de-identified lab report, imaging report, or prescription photo (or enter clinical notes), then click <strong>Run Clinical Analysis</strong>.</p>
+        </div>
+      </div>
+
+      <div class="report-footer">
+        <div class="disclaimer-line">
+          AI-generated clinical draft. Verify all extracted values, findings, and medication details against the original document before clinical use.
+        </div>
+        <div class="report-actions">
+          <button type="button" class="btn" id="copyReportBtn" disabled>Copy Report</button>
+          <button type="button" class="btn" id="downloadTxtBtn" disabled>Download .txt</button>
+          <button type="button" class="btn" id="printFooterBtn" disabled>Print / Save PDF</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clinical Model Settings Modal -->
+  <div class="modal-backdrop" id="modelModal" role="dialog" aria-modal="true" aria-labelledby="modelModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modelModalTitle">Clinical Vision Model Settings (Puter)</h3>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="catalog-status" id="catalogStatus">
+          Puter retired <code>inclusionai/lingsante-3.1-air-vl</code> and <code>ling-3.0-flash-sante</code>. <strong>Smart Clinical Vision (Auto-Chain)</strong> automatically uses active clinical vision replacements on Puter (<code>inclusionai/ling-3.2-air</code> &rarr; <code>inclusionai/ling-3.2-flash</code> &rarr; <code>openai/gpt-4o</code> &rarr; <code>anthropic/claude-sonnet-5-5</code> &rarr; Puter Default).
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="loadModelsBtn">Scan Live Puter Vision Models</button>
+          <button type="button" class="btn btn-sm" id="authBtn">Sign In to Puter</button>
+        </div>
+
+        <div class="field">
+          <label for="modelSelect">Active Model / Fallback Strategy</label>
+          <select class="select" id="modelSelect">
+            <option value="clinical-chain">Smart Clinical Vision (Auto-Chain — Recommended)</option>
+            <option value="inclusionai/ling-3.2-air">InclusionAI Ling 3.2 Air — Direct LingSante VL Successor (inclusionai/ling-3.2-air)</option>
+            <option value="inclusionai/ling-3.2-flash">InclusionAI Ling 3.2 Flash — Large Multimodal MoE (inclusionai/ling-3.2-flash)</option>
+            <option value="openai/gpt-4o">OpenAI GPT-4o — Clinical Vision &amp; Lab OCR (openai/gpt-4o)</option>
+            <option value="anthropic/claude-sonnet-5-5">Anthropic Claude Sonnet 5.5 — Medical Reports (anthropic/claude-sonnet-5-5)</option>
+            <option value="google/gemma-3-12b-it">Google Gemma 3 12B — Lightweight Vision (google/gemma-3-12b-it)</option>
+            <option value="auto">Puter Default Router (auto)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="customModelInput">Or Enter Custom Puter Model ID</label>
+          <input class="input" id="customModelInput" type="text" placeholder="Leave blank to use selection above" />
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="autoFallbackChk" checked />
+          <span><strong>Auto-fallback to next clinical vision model</strong> if a specific selected model is unavailable or rate-limited. The report header always displays which model responded.</span>
+        </label>
+
+        <div class="section-hint">
+          Privacy: Only your theme and model choice are saved in browser preferences. Uploaded images, patient context, and clinical reports are never saved to localStorage.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="cancelModelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveModelBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* Active Puter multimodal replacements for retired inclusionai/lingsante-3.1-air-vl */
+      const CLINICAL_VISION_MODELS = [
+        {
+          id: 'inclusionai/ling-3.2-air',
+          label: 'InclusionAI Ling 3.2 Air (LingSante VL Successor)'
+        },
+        {
+          id: 'inclusionai/ling-3.2-flash',
+          label: 'InclusionAI Ling 3.2 Flash (Multimodal MoE)'
+        },
+        {
+          id: 'openai/gpt-4o',
+          label: 'OpenAI GPT-4o (Clinical Vision & Lab OCR)'
+        },
+        {
+          id: 'anthropic/claude-sonnet-5-5',
+          label: 'Anthropic Claude Sonnet 5.5 (Medical Document Analysis)'
+        },
+        {
+          id: 'google/gemma-3-12b-it',
+          label: 'Google Gemma 3 12B (Lightweight Multimodal)'
+        }
+      ];
+
+      const MODE_CONFIG = {
+        lab: {
+          label: 'Lab / Report Review',
+          placeholder: 'Optional: ask about abnormal values, trends, or recommended follow-up tests...'
+        },
+        imaging: {
+          label: 'Imaging / Scan',
+          placeholder: 'Optional: add site/side, symptom duration, or ask for structured summary & key differentials...'
+        },
+        rx: {
+          label: 'Prescription Check',
+          placeholder: 'Optional: list allergies, comorbidities, renal/hepatic status, or interaction concerns...'
+        },
+        clinical: {
+          label: 'Clinical Notes',
+          placeholder: 'Enter structured clinical presentation, vitals, or specific diagnostic question...'
+        }
+      };
+
+      const state = {
+        mode: 'lab',
+        imageDataUrl: null,
+        originalFileName: '',
+        originalBytes: 0,
+        rotation: 0,
+        zoom: 1,
+        isLoading: false,
+        rawReport: '',
+        lastModelUsed: '',
+        lastTimestamp: '',
+        selectedModel: loadPref('bhagavat_model_v2', 'clinical-chain'),
+        autoFallback: loadPref('bhagavat_fallback_v2', 'true') !== 'false',
+        theme: loadPref('bhagavat_theme', 'light'),
+        liveVisionIds: []
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function loadPref(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function savePref(key, val) {
+        try { localStorage.setItem(key, String(val)); } catch { /* ignore */ }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function applyTheme(theme) {
+        state.theme = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        el('themeBtn').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+        savePref('bhagavat_theme', state.theme);
+      }
+
+      function getModelDisplayName(modelId) {
+        if (modelId === 'clinical-chain') return 'Smart Clinical Vision (Auto-Chain)';
+        if (modelId === 'auto') return 'Puter Default Router';
+        const match = CLINICAL_VISION_MODELS.find((m) => m.id === modelId);
+        return match ? match.id : modelId;
+      }
+
+      function updateModelPill() {
+        el('modelPillText').textContent = getModelDisplayName(state.selectedModel);
+      }
+
+      function updateMeta(modelText) {
+        el('metaDate').textContent = state.lastTimestamp || new Date().toLocaleString();
+        el('metaMode').textContent = MODE_CONFIG[state.mode].label;
+        const age = el('ageInput').value.trim();
+        const sex = el('sexSelect').value;
+        const parts = [];
+        if (age) parts.push(`${age} yrs`);
+        if (sex) parts.push(sex);
+        el('metaPatient').textContent = parts.length ? parts.join(' · ') : 'Not specified';
+        if (modelText !== undefined) {
+          el('metaModel').textContent = modelText;
+        }
+      }
+
+      function showValidation(msg, isOk = false) {
+        const box = el('validationBox');
+        if (!msg) {
+          box.classList.add('hidden');
+          box.textContent = '';
+          return;
+        }
+        box.textContent = msg;
+        box.className = isOk ? 'inline-msg ok' : 'inline-msg';
+      }
+
+      function setReportActionsEnabled(enabled) {
+        el('copyReportBtn').disabled = !enabled;
+        el('downloadTxtBtn').disabled = !enabled;
+        el('printFooterBtn').disabled = !enabled;
+      }
+
+      /* Safe Image Loading & Rotation-Aware Resize */
+      function handleFile(file) {
+        showValidation('');
+        if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          showValidation('Please upload an image file (JPG, PNG, or WEBP). If your report is a PDF, take a clear screenshot of the page and upload it.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.imageDataUrl = reader.result;
+          state.originalFileName = file.name || 'report-image';
+          state.originalBytes = file.size || 0;
+          state.rotation = 0;
+          state.zoom = 1;
+          renderImageViewer();
+        };
+        reader.onerror = () => {
+          showValidation('Could not read the selected image file. Please try again.');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function renderImageViewer() {
+        const hasImg = Boolean(state.imageDataUrl);
+        el('dropzone').classList.toggle('hidden', hasImg);
+        el('viewerCard').classList.toggle('hidden', !hasImg);
+        if (!hasImg) {
+          el('previewImg').removeAttribute('src');
+          return;
+        }
+        const img = el('previewImg');
+        img.src = state.imageDataUrl;
+        applyImageTransform();
+        el('fileMetaText').textContent = `${state.originalFileName} (${formatBytes(state.originalBytes)})`;
+      }
+
+      function applyImageTransform() {
+        const img = el('previewImg');
+        const stage = el('viewerStage');
+        const baseWidth = Math.max(220, Math.min(stage.clientWidth - 28, 640));
+        img.style.width = `${Math.round(baseWidth * state.zoom)}px`;
+        img.style.height = 'auto';
+        img.style.transform = `rotate(${state.rotation}deg)`;
+        el('zoomMetaText').textContent = `${Math.round(state.zoom * 100)}% · ${state.rotation}°`;
+      }
+
+      function removeImage() {
+        state.imageDataUrl = null;
+        state.originalFileName = '';
+        state.originalBytes = 0;
+        state.rotation = 0;
+        state.zoom = 1;
+        el('fileInput').value = '';
+        renderImageViewer();
+      }
+
+      function prepareImageForAI(dataUrl, rotationDeg) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            const normRot = ((rotationDeg % 360) + 360) % 360;
+            const swap = normRot === 90 || normRot === 270;
+
+            let srcW = img.naturalWidth || img.width;
+            let srcH = img.naturalHeight || img.height;
+            let scale = 1;
+            const largest = Math.max(srcW, srcH);
+            if (largest > maxDim) scale = maxDim / largest;
+
+            const drawW = Math.round(srcW * scale);
+            const drawH = Math.round(srcH * scale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = swap ? drawH : drawW;
+            canvas.height = swap ? drawW : drawH;
+
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((normRot * Math.PI) / 180);
+            ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+
+            try {
+              const outUrl = canvas.toDataURL('image/jpeg', 0.85);
+              resolve(outUrl);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          img.onerror = () => reject(new Error('Failed to process uploaded image before analysis.'));
+          img.src = dataUrl;
+        });
+      }
+
+      /* Safe Markdown Renderer (escapes all HTML first) */
+      function formatInline(escaped) {
+        return escaped
+          .replace(/`([^`]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      }
+
+      function renderMarkdown(raw) {
+        const text = escapeHtml(String(raw || '').replace(/\r\n/g, '\n'));
+        const lines = text.split('\n');
+        let html = '';
+        let inUl = false;
+        let inOl = false;
+        let inDanger = false;
+        let i = 0;
+
+        const closeLists = () => {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (inOl) { html += '</ol>'; inOl = false; }
+        };
+
+        const closeDanger = () => {
+          if (inDanger) { html += '</div>'; inDanger = false; }
+        };
+
+        const isTableSeparator = (line) => /^\s*\|?[\s:|\-]+\|[\s:|\-]*$/.test(line) && line.includes('-');
+        const splitTableRow = (line) => {
+          const trimmed = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+          return trimmed.split('|').map((c) => formatInline(c.trim()));
+        };
+
+        while (i < lines.length) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            closeLists();
+            i++;
+            continue;
+          }
+
+          /* Markdown Table */
+          if (trimmed.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+            closeLists();
+            const headers = splitTableRow(line);
+            html += '<div class="table-wrap"><table><thead><tr>' +
+              headers.map((h) => `<th>${h}</th>`).join('') +
+              '</tr></thead><tbody>';
+            i += 2;
+            while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+              const cells = splitTableRow(lines[i]);
+              html += '<tr>' + headers.map((_, idx) => `<td>${cells[idx] ?? ''}</td>`).join('') + '</tr>';
+              i++;
+            }
+            html += '</tbody></table></div>';
+            continue;
+          }
+
+          /* Headings */
+          const headingMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+          if (headingMatch) {
+            closeLists();
+            closeDanger();
+            const level = headingMatch[1].length;
+            const titleText = headingMatch[2];
+            const isDangerHeading = /red\s*flag|urgent|critical|emergency|warning|alert/i.test(titleText);
+            if (isDangerHeading) {
+              html += '<div class="callout-danger">';
+              inDanger = true;
+            }
+            html += `<h${level}>${formatInline(titleText)}</h${level}>`;
+            i++;
+            continue;
+          }
+
+          /* Unordered List */
+          const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+          if (ulMatch) {
+            if (inOl) { html += '</ol>'; inOl = false; }
+            if (!inUl) { html += '<ul>'; inUl = true; }
+            html += `<li>${formatInline(ulMatch[1])}</li>`;
+            i++;
+            continue;
+          }
+
+          /* Ordered List */
+          const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+          if (olMatch) {
+            if (inUl) { html += '</ul>'; inUl = false; }
+            if (!inOl) { html += '<ol>'; inOl = true; }
+            html += `<li>${formatInline(olMatch[1])}</li>`;
+            i++;
+            continue;
+          }
+
+          closeLists();
+          html += `<p>${formatInline(trimmed)}</p>`;
+          i++;
+        }
+
+        closeLists();
+        closeDanger();
+        return html;
+      }
+
+      /* Structured Clinical Prompt Builder */
+      function buildPrompt() {
+        const age = el('ageInput').value.trim();
+        const sex = el('sexSelect').value;
+        const complaint = el('complaintInput').value.trim();
+        const question = el('questionInput').value.trim();
+        const hasImage = Boolean(state.imageDataUrl);
+
+        const patientParts = [];
+        if (age) patientParts.push(`Age: ${age}`);
+        if (sex) patientParts.push(`Sex: ${sex}`);
+        if (complaint) patientParts.push(`Presenting complaint/history: ${complaint}`);
+        const patientLine = patientParts.length ? patientParts.join(' | ') : 'Not provided';
+
+        const modeInstructions = {
+          lab: [
+            'Analyze the provided laboratory/clinical report and notes for a licensed physician.',
+            'Do NOT repeat any patient personal identifiers (name, phone number, address, patient ID) if visible in the image.',
+            'Use these exact Markdown headings:',
+            '## Key Findings Summary',
+            '## Abnormal / Notable Values',
+            '(Include a Markdown table with columns: Parameter | Reported Value | Reference / Status | Clinical Note — write "Not visible / not applicable" if none.)',
+            '## Red Flags / Urgent Findings',
+            '(Only list genuine urgent issues or state clearly "No immediate red flags identified from available data.")',
+            '## Suggested Next Steps & Clinical Correlation'
+          ].join('\n'),
+          imaging: [
+            'Analyze the provided imaging report or scan image for a licensed physician.',
+            'Do NOT repeat any patient personal identifiers (name, phone number, address, patient ID) if visible in the image.',
+            'Clearly state uncertainty whenever image resolution or text is unclear.',
+            'Use these exact Markdown headings:',
+            '## Study Overview & Key Findings',
+            '## Pertinent Negatives / Normal Structures',
+            '## Differential Considerations',
+            '## Red Flags / Urgent Findings',
+            '## Suggested Correlation / Follow-Up'
+          ].join('\n'),
+          rx: [
+            'Review the provided prescription or medication list for a licensed physician.',
+            'Do NOT repeat any patient personal identifiers if visible in the image.',
+            'Flag illegible handwriting explicitly instead of guessing drug names or doses.',
+            'Use these exact Markdown headings:',
+            '## Medications Identified',
+            '(Markdown table: Medication | Dose / Frequency | Legibility / Notes)',
+            '## Potential Interactions, Duplications & Safety Checks',
+            '## Red Flags / Urgent Concerns',
+            '## Prescriber Verification Checklist'
+          ].join('\n'),
+          clinical: [
+            'Provide a concise, evidence-oriented clinical reference draft for a licensed physician in clean, non-conversational report format.',
+            'Do NOT repeat any patient personal identifiers if visible.',
+            'Use these exact Markdown headings:',
+            '## Clinical Assessment Summary',
+            '## Differential Diagnosis / Key Points',
+            '## Red Flags / Urgent Findings',
+            '## Recommended Workup & Management Considerations'
+          ].join('\n')
+        };
+
+        return [
+          'You are a clinical documentation and decision-support assistant used by physicians. Respond in clear, objective, professional English. Never use conversational chat greetings or sign-offs.',
+          '',
+          `Mode: ${MODE_CONFIG[state.mode].label}`,
+          `Patient Context: ${patientLine}`,
+          `Image Attached: ${hasImage ? 'Yes' : 'No'}`,
+          question ? `Physician Question / Notes: ${question}` : 'Physician Question / Notes: Provide a thorough structured review.',
+          '',
+          modeInstructions[state.mode]
+        ].join('\n');
+      }
+
+      function extractResponseText(res) {
+        if (!res) return '';
+        if (typeof res === 'string') return res;
+        if (typeof res?.message?.content === 'string') return res.message.content;
+        if (Array.isArray(res?.message?.content)) {
+          return res.message.content
+            .map((part) => (typeof part === 'string' ? part : part?.text || ''))
+            .join('\n')
+            .trim();
+        }
+        if (typeof res?.text === 'string') return res.text;
+        if (typeof res?.content === 'string') return res.content;
+        if (Array.isArray(res?.choices) && res.choices[0]?.message?.content) {
+          return String(res.choices[0].message.content);
+        }
+        return JSON.stringify(res, null, 2);
+      }
+
+      function formatErrorMessage(err) {
+        if (!err) return 'Unknown error returned by Puter AI.';
+        if (typeof err === 'string') return err;
+        if (err.error && typeof err.error === 'string') return err.error;
+        if (err.error?.message) return String(err.error.message);
+        if (err.message) return String(err.message);
+        try { return JSON.stringify(err, null, 2); } catch { return String(err); }
+      }
+
+      function isAuthError(msg) {
+        return /auth|sign in|login|unauthoriz|401|permission|token/i.test(msg);
+      }
+
+      /* Build Ordered Candidate Models List */
+      function buildCandidateQueue(requestedChoice) {
+        const defaultChain = [
+          ...CLINICAL_VISION_MODELS.map((m) => m.id),
+          'auto'
+        ];
+
+        if (requestedChoice === 'clinical-chain') {
+          return defaultChain;
+        }
+        if (!state.autoFallback) {
+          return [requestedChoice];
+        }
+        const queue = [requestedChoice];
+        for (const id of defaultChain) {
+          if (!queue.includes(id)) queue.push(id);
+        }
+        return queue;
+      }
+
+      /* Render Progress & Error States */
+      function renderProgress(activeStep, activeModelLabel) {
+        const steps = [
+          'Preparing document / image orientation',
+          activeModelLabel ? `Querying Puter AI (${activeModelLabel})` : 'Querying Puter AI',
+          'Formatting clinical report'
+        ];
+        const listHtml = steps.map((label, idx) => {
+          const cls = idx < activeStep ? 'done' : idx === activeStep ? 'active' : '';
+          const prefix = idx < activeStep ? '✓ ' : idx === activeStep ? '▸ ' : '• ';
+          return `<li class="${cls}">${prefix}${escapeHtml(label)}</li>`;
+        }).join('');
+
+        el('reportBody').innerHTML = `
+          <div class="progress-box">
+            <strong>Generating clinical draft…</strong>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+            <ul class="progress-steps">${listHtml}</ul>
+          </div>
+        `;
+      }
+
+      function renderError(attemptedList, rawErrMsg) {
+        const authNeeded = isAuthError(rawErrMsg);
+        const headline = authNeeded
+          ? 'Puter Sign-In Required'
+          : 'Clinical Analysis Could Not Be Completed';
+        const explanation = authNeeded
+          ? 'Please sign in to your Puter account to run AI models from GitHub Pages.'
+          : 'None of the attempted Puter models could complete this request. Check your connection or scan live Puter models.';
+
+        el('reportBody').innerHTML = `
+          <div class="error-card">
+            <h3>${escapeHtml(headline)}</h3>
+            <p>${escapeHtml(explanation)}</p>
+            <div class="error-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="retryChainBtn">Retry Smart Clinical Chain</button>
+              <button type="button" class="btn btn-sm" id="errorModelsBtn">Scan Live Puter Models</button>
+              ${authNeeded ? '<button type="button" class="btn btn-sm" id="errorAuthBtn">Sign In to Puter</button>' : ''}
+              <button type="button" class="btn btn-sm" id="copyErrBtn">Copy Error Details</button>
+            </div>
+            <details class="error-details">
+              <summary style="cursor:pointer; font-weight:600;">Technical error details (Attempted: ${escapeHtml(attemptedList.join(' → '))})</summary>
+              <pre>${escapeHtml(rawErrMsg)}</pre>
+            </details>
+          </div>
+        `;
+
+        el('retryChainBtn').addEventListener('click', () => {
+          state.selectedModel = 'clinical-chain';
+          savePref('bhagavat_model_v2', 'clinical-chain');
+          updateModelPill();
+          runAnalysis('clinical-chain');
+        });
+
+        el('errorModelsBtn').addEventListener('click', () => {
+          openModelModal();
+          loadPuterModels();
+        });
+
+        if (authNeeded && el('errorAuthBtn')) {
+          el('errorAuthBtn').addEventListener('click', signInPuter);
+        }
+
+        el('copyErrBtn').addEventListener('click', () => {
+          copyText(`Bhagavat Error\nAttempted: ${attemptedList.join(' -> ')}\nError: ${rawErrMsg}`, el('copyErrBtn'), 'Copied');
+        });
+      }
+
+      /* Single Puter Model Invocation */
+      async function invokeSingleModel(prompt, preparedImageUrl, modelId) {
+        if (typeof puter === 'undefined' || !puter.ai || typeof puter.ai.chat !== 'function') {
+          throw new Error('Puter.js SDK did not load. Check your internet connection or disable ad-blockers for js.puter.com.');
+        }
+
+        const options = modelId && modelId !== 'auto' ? { model: modelId } : {};
+        let response;
+        if (preparedImageUrl) {
+          response = await puter.ai.chat(prompt, preparedImageUrl, false, options);
+        } else {
+          response = await puter.ai.chat(prompt, false, options);
+        }
+
+        const text = extractResponseText(response);
+        if (!text || !text.trim()) {
+          throw new Error(`Model "${modelId}" returned an empty response.`);
+        }
+        return text.trim();
+      }
+
+      async function runAnalysis(forceChoice) {
+        if (state.isLoading) return;
+        showValidation('');
+
+        const hasImage = Boolean(state.imageDataUrl);
+        const question = el('questionInput').value.trim();
+        if (!hasImage && !question) {
+          showValidation('Please upload a report/scan image or enter clinical notes before running analysis.');
+          return;
+        }
+
+        const requestedChoice = forceChoice || state.selectedModel || 'clinical-chain';
+        const candidates = buildCandidateQueue(requestedChoice);
+
+        state.isLoading = true;
+        state.rawReport = '';
+        setReportActionsEnabled(false);
+        el('analyzeBtn').disabled = true;
+        el('analyzeBtn').textContent = 'Analyzing…';
+        el('reportStatusLabel').textContent = 'Processing';
+        state.lastTimestamp = new Date().toLocaleString();
+        updateMeta(getModelDisplayName(requestedChoice));
+
+        const errorsLog = [];
+        const attempted = [];
+
+        try {
+          renderProgress(0, '');
+          let preparedImage = null;
+          if (hasImage) {
+            preparedImage = await prepareImageForAI(state.imageDataUrl, state.rotation);
+          }
+
+          const prompt = buildPrompt();
+          let outputText = '';
+          let succeededModel = '';
+
+          for (const candidate of candidates) {
+            attempted.push(candidate);
+            const label = candidate === 'auto' ? 'Puter Default' : candidate;
+            renderProgress(1, label);
+
+            try {
+              outputText = await invokeSingleModel(prompt, preparedImage, candidate);
+              succeededModel = candidate === 'auto' ? 'Puter Default (auto)' : candidate;
+              break;
+            } catch (err) {
+              const errMsg = formatErrorMessage(err);
+              errorsLog.push(`[${candidate}]: ${errMsg}`);
+              /* Stop immediately if Puter sign-in is required or SDK failed to load */
+              if (isAuthError(errMsg) || /SDK did not load/i.test(errMsg)) {
+                throw new Error(errMsg);
+              }
+            }
+          }
+
+          if (!outputText) {
+            throw new Error(errorsLog.join('\n'));
+          }
+
+          renderProgress(2, succeededModel);
+          state.rawReport = outputText;
+          state.lastModelUsed = succeededModel;
+          updateMeta(succeededModel);
+
+          const fallbackNote = (requestedChoice !== 'clinical-chain' && requestedChoice !== succeededModel && attempted.length > 1)
+            ? `<div class="fallback-note">Selected model <strong>${escapeHtml(requestedChoice)}</strong> was unavailable; generated automatically using <strong>${escapeHtml(succeededModel)}</strong>.</div>`
+            : '';
+
+          el('reportBody').innerHTML = `${fallbackNote}<div class="md-content">${renderMarkdown(outputText)}</div>`;
+          el('reportStatusLabel').textContent = 'Draft Ready';
+          setReportActionsEnabled(true);
+
+          if (window.innerWidth <= 960) {
+            el('reportPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } catch (err) {
+          const msg = formatErrorMessage(err);
+          el('reportStatusLabel').textContent = 'Error';
+          updateMeta('Failed');
+          renderError(attempted, msg);
+        } finally {
+          state.isLoading = false;
+          el('analyzeBtn').disabled = false;
+          el('analyzeBtn').textContent = 'Run Clinical Analysis';
+        }
+      }
+
+      /* Live Model Catalog Scanner (filters vision-capable models via modalities) */
+      async function loadPuterModels() {
+        const statusEl = el('catalogStatus');
+        const btn = el('loadModelsBtn');
+        btn.disabled = true;
+        btn.textContent = 'Scanning…';
+        statusEl.textContent = 'Scanning Puter live model catalog for vision & multimodal models…';
+
+        try {
+          if (typeof puter === 'undefined' || !puter.ai) {
+            throw new Error('Puter.js is not loaded.');
+          }
+          if (typeof puter.ai.listModels !== 'function') {
+            throw new Error('listModels() is not available in this Puter.js build. Smart Clinical Vision (Auto-Chain) will still work automatically.');
+          }
+
+          const res = await puter.ai.listModels();
+          const rawList = Array.isArray(res) ? res : (Array.isArray(res?.models) ? res.models : []);
+
+          const visionIds = [];
+          const allIds = [];
+          const seen = new Set();
+
+          for (const item of rawList) {
+            const id = typeof item === 'string'
+              ? item.trim()
+              : String(item?.id || item?.puterId || '').trim();
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+            allIds.push(id);
+
+            const inputMods = Array.isArray(item?.modalities?.input) ? item.modalities.input : [];
+            const hasImageModality = inputMods.includes('image') || /vl|vision|gpt-4o|gpt-6|claude-sonnet|gemini|gemma-3|ling-3\.2|qwen.*vl/i.test(id);
+            if (hasImageModality) {
+              visionIds.push(id);
+            }
+          }
+
+          state.liveVisionIds = visionIds;
+          const select = el('modelSelect');
+          const prevVal = state.selectedModel;
+          select.innerHTML = '';
+
+          const chainOpt = document.createElement('option');
+          chainOpt.value = 'clinical-chain';
+          chainOpt.textContent = 'Smart Clinical Vision (Auto-Chain — Recommended)';
+          select.appendChild(chainOpt);
+
+          for (const preset of CLINICAL_VISION_MODELS) {
+            const isLive = allIds.includes(preset.id);
+            const opt = document.createElement('option');
+            opt.value = preset.id;
+            opt.textContent = `${preset.label}${isLive ? ' ✓ Live' : ''}`;
+            select.appendChild(opt);
+          }
+
+          const otherVision = visionIds
+            .filter((id) => !CLINICAL_VISION_MODELS.some((p) => p.id === id))
+            .sort();
+
+          if (otherVision.length) {
+            const group = document.createElement('optgroup');
+            group.label = 'Other Live Vision Models on Puter';
+            for (const id of otherVision) {
+              const opt = document.createElement('option');
+              opt.value = id;
+              opt.textContent = id;
+              group.appendChild(opt);
+            }
+            select.appendChild(group);
+          }
+
+          const autoOpt = document.createElement('option');
+          autoOpt.value = 'auto';
+          autoOpt.textContent = 'Puter Default Router (auto)';
+          select.appendChild(autoOpt);
+
+          if ([...select.options].some((o) => o.value === prevVal)) {
+            select.value = prevVal;
+          }
+
+          const activePresets = CLINICAL_VISION_MODELS.filter((p) => allIds.includes(p.id)).map((p) => p.id);
+          statusEl.innerHTML = `Scanned <strong>${allIds.length}</strong> live Puter models (<strong>${visionIds.length}</strong> vision-capable). Active clinical replacements detected: <code>${escapeHtml(activePresets.join(', ') || 'using Auto-Chain')}</code>.`;
+        } catch (err) {
+          statusEl.textContent = `Could not scan live catalog: ${formatErrorMessage(err)}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Scan Live Puter Vision Models';
+        }
+      }
+
+      async function signInPuter() {
+        const statusEl = el('catalogStatus');
+        try {
+          if (typeof puter === 'undefined' || !puter.auth || typeof puter.auth.signIn !== 'function') {
+            throw new Error('Puter auth is not available in this browser.');
+          }
+          await puter.auth.signIn();
+          statusEl.textContent = 'Signed in to Puter successfully. You can now run clinical analysis.';
+          showValidation('Signed in to Puter successfully.', true);
+        } catch (err) {
+          statusEl.textContent = `Sign-in failed or cancelled: ${formatErrorMessage(err)}`;
+        }
+      }
+
+      function openModelModal() {
+        el('customModelInput').value = '';
+        el('autoFallbackChk').checked = state.autoFallback;
+        const select = el('modelSelect');
+        if ([...select.options].some((o) => o.value === state.selectedModel)) {
+          select.value = state.selectedModel;
+        } else {
+          el('customModelInput').value = state.selectedModel;
+        }
+        el('modelModal').classList.add('open');
+      }
+
+      function closeModelModal() {
+        el('modelModal').classList.remove('open');
+      }
+
+      /* Copy & Download Helpers */
+      async function copyText(text, btn, tempLabel) {
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btn.textContent = tempLabel;
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      }
+
+      function buildPlainTextReport() {
+        return [
+          'Bhagavat — Clinical Analysis Report (Draft)',
+          `Date: ${state.lastTimestamp}`,
+          `Mode: ${MODE_CONFIG[state.mode].label}`,
+          `Patient: ${el('metaPatient').textContent}`,
+          `Model: ${state.lastModelUsed}`,
+          '--------------------------------------------------',
+          state.rawReport,
+          '--------------------------------------------------',
+          'AI-generated draft. Verify against the original clinical document.'
+        ].join('\n');
+      }
+
+      function resetCase() {
+        el('ageInput').value = '';
+        el('sexSelect').value = '';
+        el('complaintInput').value = '';
+        el('questionInput').value = '';
+        removeImage();
+        showValidation('');
+        state.rawReport = '';
+        state.lastModelUsed = '';
+        state.lastTimestamp = '';
+        setReportActionsEnabled(false);
+        el('reportStatusLabel').textContent = 'Ready';
+        el('metaDate').textContent = '—';
+        el('metaPatient').textContent = 'Not specified';
+        el('metaModel').textContent = '—';
+        el('reportBody').innerHTML = `
+          <div class="report-empty">
+            <h3>No analysis generated yet</h3>
+            <p>Select a diagnostic tab above, upload a de-identified lab report, imaging report, or prescription photo (or enter clinical notes), then click <strong>Run Clinical Analysis</strong>.</p>
+          </div>
+        `;
+      }
+
+      /* Wire Up Events */
+      applyTheme(state.theme);
+      updateModelPill();
+      updateMeta('—');
+
+      el('themeBtn').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      el('newCaseBtn').addEventListener('click', resetCase);
+      el('printHeaderBtn').addEventListener('click', () => window.print());
+      el('printFooterBtn').addEventListener('click', () => window.print());
+
+      el('openModelBtn').addEventListener('click', openModelModal);
+      el('modelPillBtn').addEventListener('click', openModelModal);
+      el('closeModalBtn').addEventListener('click', closeModelModal);
+      el('cancelModelBtn').addEventListener('click', closeModelModal);
+      el('modelModal').addEventListener('click', (e) => {
+        if (e.target === el('modelModal')) closeModelModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModelModal();
+      });
+
+      el('loadModelsBtn').addEventListener('click', loadPuterModels);
+      el('authBtn').addEventListener('click', signInPuter);
+
+      el('saveModelBtn').addEventListener('click', () => {
+        const custom = el('customModelInput').value.trim();
+        const chosen = custom || el('modelSelect').value || 'clinical-chain';
+        state.selectedModel = chosen;
+        state.autoFallback = el('autoFallbackChk').checked;
+        savePref('bhagavat_model_v2', state.selectedModel);
+        savePref('bhagavat_fallback_v2', state.autoFallback);
+        updateModelPill();
+        closeModelModal();
+      });
+
+      /* Mode Tabs */
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.mode = btn.dataset.mode;
+          el('questionInput').placeholder = MODE_CONFIG[state.mode].placeholder;
+          updateMeta();
+        });
+      });
+
+      el('ageInput').addEventListener('input', () => updateMeta());
+      el('sexSelect').addEventListener('change', () => updateMeta());
+
+      /* Dropzone & File Input */
+      el('dropzone').addEventListener('click', () => el('fileInput').click());
+      el('dropzone').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el('fileInput').click();
+        }
+      });
+
+      el('fileInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        el('dropzone').addEventListener(evt, (e) => {
+          e.preventDefault();
+          el('dropzone').classList.add('dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        el('dropzone').addEventListener(evt, (e) => {
+          e.preventDefault();
+          el('dropzone').classList.remove('dragover');
+        });
+      });
+      el('dropzone').addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files[0]) handleFile(files[0]);
+      });
+
+      /* Image Viewer Controls */
+      el('zoomInBtn').addEventListener('click', () => {
+        state.zoom = Math.min(3, +(state.zoom + 0.25).toFixed(2));
+        applyImageTransform();
+      });
+      el('zoomOutBtn').addEventListener('click', () => {
+        state.zoom = Math.max(0.5, +(state.zoom - 0.25).toFixed(2));
+        applyImageTransform();
+      });
+      el('rotateBtn').addEventListener('click', () => {
+        state.rotation = (state.rotation + 90) % 360;
+        applyImageTransform();
+      });
+      el('resetViewBtn').addEventListener('click', () => {
+        state.zoom = 1;
+        state.rotation = 0;
+        applyImageTransform();
+      });
+      el('removeImgBtn').addEventListener('click', removeImage);
+
+      window.addEventListener('resize', () => {
+        if (state.imageDataUrl) applyImageTransform();
+      });
+
+      /* Submit */
+      el('analyzeBtn').addEventListener('click', () => runAnalysis());
+      el('questionInput').addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runAnalysis();
+        }
+      });
+
+      /* Report Actions */
+      el('copyReportBtn').addEventListener('click', () => {
+        if (!state.rawReport) return;
+        copyText(buildPlainTextReport(), el('copyReportBtn'), 'Copied');
+      });
+
+      el('downloadTxtBtn').addEventListener('click', () => {
+        if (!state.rawReport) return;
+        const blob = new Blob([buildPlainTextReport()], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const datePart = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `bhagavat-${state.mode}-report-${datePart}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
