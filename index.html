@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhagavat | ક્લિનિકલ વર્કસ્ટેશન</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+Gujarati:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#0f172a;font:15px/1.6 Inter,"Noto Sans Gujarati",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#0f172a;color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px}
+header h1{margin:0;font-size:1.5rem}
+header .tag{border:1px solid #94a3b8;border-radius:4px;padding:0 6px;font-size:.8rem}
+header .sp{flex:1}
+button,input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:4px;padding:8px 12px;background:#fff;color:#0f172a}
+button{cursor:pointer}
+.warn{background:#fef3c7;color:#92400e;border-bottom:1px solid #b45309;padding:8px 20px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:12px 20px 0}
+nav button[aria-pressed=true],#go{background:#0f766e;border-color:#0f766e;color:#fff;font-weight:700}
+main{display:grid;grid-template-columns:2fr 3fr;gap:16px;padding:12px 20px 30px}
+section{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:18px;min-width:0}
+h2{font-size:1rem;margin:14px 0 6px;border-bottom:1px solid #cbd5e1;padding-bottom:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:0}
+#drop{display:block;border:2px dashed #94a3b8;border-radius:4px;padding:18px;text-align:center;cursor:pointer}
+#view{overflow:auto;max-height:340px;background:#1e293b;margin-top:8px;text-align:center}
+#view img{width:100%;transition:transform .2s}
+textarea,#go{width:100%}#go{margin-top:12px;padding:12px}
+#go:disabled{opacity:.6}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:6px;text-align:left;overflow-wrap:anywhere}
+.flag{border:2px solid #b91c1c;border-radius:4px;padding:8px 12px}
+#report{white-space:pre-wrap;overflow-wrap:anywhere}
+ul{margin:0;padding-left:20px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+@media print{header,.warn,nav,#form,.actions{display:none}body{background:#fff}main{display:block;padding:0}section{border:0}}
+</style>
+</head>
+<body>
+<header><h1>✚ Bhagavat</h1><span class="tag">પરીક્ષણ</span><span>ડૉક્ટરો માટે ક્લિનિકલ વર્કસ્ટેશન</span><span class="sp"></span>
+<button id="new">નવો કેસ</button><button id="print">પ્રિન્ટ / PDF</button></header>
+<div class="warn">⚠ પરીક્ષણ સંસ્કરણ: માત્ર સહાય માટે. દર્દીનું નામ/નંબર ક્રોપ કરીને જ અપલોડ કરો.</div>
+<nav id="tabs"></nav>
+<main>
+<section id="form">
+<h2>1. કેસ વિગતો</h2>
+<div class="row"><input id="age" type="number" min="0" max="120" placeholder="વય (વર્ષ)">
+<select id="sex"><option value="">જાતિ</option><option>સ્ત્રી</option><option>પુરુષ</option><option>અન્ય</option></select></div>
+<h2>2. રિપોર્ટ / ફોટો અપલોડ</h2>
+<label id="drop">ફાઇલ ખેંચો અથવા ક્લિક કરો (ફક્ત ફોટો, PDF નહીં)<input id="file" type="file" accept="image/*" hidden></label>
+<div id="tools" class="row" hidden><button id="in">ઝૂમ +</button><button id="out">ઝૂમ −</button><button id="rot">ફેરવો</button></div>
+<div id="view" hidden><img id="img" alt="અપલોડ કરેલો ફોટો"></div>
+<h2>3. તબીબી સવાલ / નોંધ</h2>
+<textarea id="note" rows="4" placeholder="કેસના લક્ષણો અથવા ખાસ પ્રશ્ન લખો (વૈકલ્પિક)..."></textarea>
+<button id="go">વિશ્લેષણ શરૂ કરો</button>
+</section>
+<section id="out-panel">
+<strong>Bhagavat: વિશ્લેષણ રિપોર્ટ (Draft)</strong>
+<div id="meta"></div>
+<div id="report">રિપોર્ટ અહીં દેખાશે.</div>
+<p><small>AI દ્વારા તૈયાર કરેલો ડ્રાફ્ટ. ડૉક્ટરની ચકાસણી જરૂરી.</small></p>
+<div class="actions row"><button id="copy">કૉપી કરો</button><button id="save">ટેક્સ્ટ ડાઉનલોડ</button></div>
+</section>
+</main>
+<script src="https://js.puter.com/v2/"></script>
+<script>
+const $ = id => document.getElementById(id);
+const TABS = [["રિપોર્ટ વાંચન","Read this lab report. List only values you can actually see."],
+ ["ઇમેજ / એક્સ-રે","Describe this medical image: technique, quality, findings, impression."],
+ ["પ્રિસ્ક્રિપ્શન","Transcribe and check this prescription. Mark unreadable words; never guess drug names or doses."],
+ ["તબીબી નોંધ","Answer this clinical question or structure this note."]];
+let tab = 0, data = "", zoom = 1, angle = 0, run = 0;
+TABS.forEach(([name], i) => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.setAttribute("aria-pressed", i === 0);
+  b.onclick = () => { tab = i; [...$("tabs").children].forEach((x, j) => x.setAttribute("aria-pressed", j === i)); };
+  $("tabs").append(b);
+});
+function load(file) {
+  if (!file || !file.type.startsWith("image/")) return alert("ફક્ત ફોટો પસંદ કરો.");
+  const r = new FileReader();
+  r.onload = () => { data = r.result; $("img").src = data; zoom = 1; angle = 0; show(); $("view").hidden = $("tools").hidden = false; };
+  r.readAsDataURL(file);
+}
+function show() { $("img").style.width = zoom * 100 + "%"; $("img").style.transform = `rotate(${angle}deg)`; }
+$("file").onchange = e => load(e.target.files[0]);
+$("drop").ondragover = e => e.preventDefault();
+$("drop").ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+$("in").onclick = () => { zoom = Math.min(zoom + .25, 3); show(); };
+$("out").onclick = () => { zoom = Math.max(zoom - .25, .5); show(); };
+$("rot").onclick = () => { angle += 90; show(); };
+
+function add(tag, text, parent = $("report")) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  parent.append(el);
+  return el;
+}
+function list(title, items, cls) {
+  add("h2", title);
+  const box = add("div", "");
+  if (cls) box.className = cls;
+  const ul = add("ul", "", box);
+  (items?.length ? items : ["AI એ કંઈ નોંધ્યું નથી. તેનો અર્થ બધું સામાન્ય છે એમ નથી."]).forEach(t => add("li", String(t), ul));
+}
+function render(text) {
+  $("report").textContent = "";
+  try {
+    const j = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    if (!j.findings) throw 0;
+    list("મુખ્ય તારણો (Key Findings)", [].concat(j.findings));
+    add("h2", "અસામાન્ય મૂલ્યો");
+    if (j.abnormal?.length) {
+      const t = add("table", "");
+      [["ટેસ્ટ","મૂલ્ય","સ્થિતિ"], ...j.abnormal.map(x => [x.test, x.value, x.status])].forEach((row, i) => {
+        const tr = add("tr", "", t);
+        row.forEach(c => add(i ? "td" : "th", c ?? "", tr));
+      });
+    } else add("div", "કોઈ મૂલ્ય નોંધાયું નથી.");
+    list("ચેતવણી ચિહ્નો (Red Flags)", [].concat(j.redflags || []), "flag");
+    list("આગળની તપાસ / સંદર્ભ", [].concat(j.next || []));
+  } catch { $("report").textContent = text; }
+}
+$("go").onclick = async () => {
+  const note = $("note").value.trim();
+  if (!data && !note) return alert("ફોટો અથવા નોંધ ઉમેરો.");
+  const id = ++run;
+  $("go").disabled = true;
+  $("meta").textContent = `${new Date().toLocaleString("gu-IN")} | ${TABS[tab][0]} | વય: ${$("age").value || "-"} | જાતિ: ${$("sex").value || "-"}`;
+  $("report").textContent = "ફાઇલ વાંચન અને તપાસ ચાલુ છે...";
+  $("out-panel").scrollIntoView({behavior:"smooth"});
+  const prompt = `You assist qualified doctors. ${TABS[tab][1]} Never invent values; say when something is unclear. Reply in Gujarati, keeping medical terms in English. Return only JSON: {"findings":[string],"abnormal":[{"test":string,"value":string,"status":string}],"redflags":[string],"next":[string]}
+Age: ${$("age").value || "unknown"}. Sex: ${$("sex").value || "unknown"}. Note: ${note || "none"}`;
+  const opt = {model:"inclusionai/lingsante-3.1-air-vl"};
+  try {
+    const res = data ? await puter.ai.chat(prompt, data, opt) : await puter.ai.chat(prompt, opt);
+    const c = res.message.content;
+    if (id === run) render(Array.isArray(c) ? c.map(p => p.text || "").join("") : c);
+  } catch (e) {
+    if (id === run) $("report").textContent = "વિશ્લેષણ થઈ શક્યું નહીં: " + (e?.error?.message || e?.message || JSON.stringify(e));
+  }
+  if (id === run) $("go").disabled = false;
+};
+const full = () => ["Bhagavat: AI Draft (ડૉક્ટરની ચકાસણી જરૂરી)", $("meta").innerText, $("report").innerText].join("\n\n");
+$("copy").onclick = () => navigator.clipboard.writeText(full());
+$("save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([full()], {type:"text/plain"}));
+  a.download = "bhagavat-report.txt";
+  a.click();
+};
+$("print").onclick = () => print();
+$("new").onclick = () => location.reload();
+</script>
+</body>
+</html>
